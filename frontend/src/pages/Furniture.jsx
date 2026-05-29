@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 function Furniture() {
+
+  const API = "http://localhost:5000/API";
 
   const [form, setForm] = useState({
     FurnitureId: "",
@@ -9,8 +12,20 @@ function Furniture() {
   });
 
   const [data, setData] = useState([]);
+  const [editId, setEditId] = useState(null);
 
-  const [editIndex, setEditIndex] = useState(null);
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await axios.get(API);
+      setData(res.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const handleChange = (e) => {
     setForm({
@@ -19,43 +34,41 @@ function Furniture() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // UPDATE
-    if (editIndex !== null) {
+    try {
+      if (editId) {
+        await axios.put(`${API}/update/${editId}`, form);
+        setEditId(null);
+      } else {
+        await axios.post(`${API}/add`, form);
+      }
 
-      const updatedData = [...data];
+      setForm({
+        FurnitureId: "",
+        FurnitureName: "",
+        FurnitureOwnerName: ""
+      });
 
-      updatedData[editIndex] = form;
+      fetchData();
 
-      setData(updatedData);
-
-      setEditIndex(null);
-
-    } else {
-
-      // INSERT
-      setData([...data, form]);
+    } catch (error) {
+      console.log(error);
     }
-
-    setForm({
-      FurnitureId: "",
-      FurnitureName: "",
-      FurnitureOwnerName: ""
-    });
+  };
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/delete/${id}`);
+      fetchData();
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  const handleDelete = (index) => {
-    const filtered = data.filter((_, i) => i !== index);
-    setData(filtered);
-  };
-
-  const handleEdit = (index) => {
-
-    setForm(data[index]);
-
-    setEditIndex(index);
+  const handleEdit = (item) => {
+    setForm(item);
+    setEditId(item.FurnitureId);
   };
 
   return (
@@ -97,13 +110,13 @@ function Furniture() {
           />
 
           <button className="w-full bg-blue-600 text-white p-2 rounded">
-            {editIndex !== null ? "Update Furniture" : "Save Furniture"}
+            {editId ? "Update Furniture" : "Save Furniture"}
           </button>
 
         </form>
-
       </div>
 
+    
       <div className="max-w-4xl mx-auto mt-10">
 
         <table className="w-full bg-white shadow-md rounded-xl overflow-hidden">
@@ -118,28 +131,25 @@ function Furniture() {
           </thead>
 
           <tbody>
-
-            {data.map((item, index) => (
-              <tr key={index} className="text-center border-b">
+            {data.map((item) => (
+              <tr key={item._id} className="text-center border-b">
 
                 <td className="p-3">{item.FurnitureId}</td>
-
                 <td className="p-3">{item.FurnitureName}</td>
-
                 <td className="p-3">{item.FurnitureOwnerName}</td>
 
                 <td className="p-3 flex gap-2 justify-center">
 
                   <button
                     className="bg-green-600 text-white px-3 py-1 rounded"
-                    onClick={() => handleEdit(index)}
+                    onClick={() => handleEdit(item)}
                   >
                     Edit
                   </button>
 
                   <button
                     className="bg-red-600 text-white px-3 py-1 rounded"
-                    onClick={() => handleDelete(index)}
+                    onClick={() => handleDelete(item.FurnitureId)}
                   >
                     Delete
                   </button>
@@ -148,7 +158,6 @@ function Furniture() {
 
               </tr>
             ))}
-
           </tbody>
 
         </table>

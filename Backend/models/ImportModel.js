@@ -1,21 +1,12 @@
 import mongoose from "mongoose";
 
 const importSchema = new mongoose.Schema({
-  furnitureId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Furniture",
-    required: true
-  },
+  furnitureId: Number,
 
-  importDate: {
-    type: Date,
-    required: true
-  },
-
-  quantity: {
-    type: Number,
-    required: true
-  }
+  importDate:Date,
+  
+  quantity: Number,
+ 
 });
 
 const Import = mongoose.model("Import", importSchema);

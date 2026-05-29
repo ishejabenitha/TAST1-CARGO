@@ -23,7 +23,7 @@ function Register() {
 
     alert("Account created");
 
-    navigate("/");
+    navigate("/furniture/Home");
   };
 
   return (

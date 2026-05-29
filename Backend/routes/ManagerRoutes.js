@@ -19,26 +19,31 @@ router.post("/register", async (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
+
   try {
-    const { userName, password } = req.body;
 
-    const manager = await Manager.create({ userName });
+    const { UserName, Password } = req.body;
 
-    if (!manager || manager.password !== password) {
+    const user = await Manager.findOne({
+      UserName,
+      Password
+    });
+
+    if (!user) {
       return res.status(401).json({
         message: "Invalid username or password"
       });
     }
 
-    return res.status(200).json({
+    res.json({
       message: "Login successful",
-      manager
+      user
     });
 
   } catch (error) {
-    return res.status(500).json({
-      message: "Server error",
-      error: error.message
+
+    res.status(500).json({
+      message: error.message
     });
   }
 });
@@ -60,10 +65,10 @@ router.get("/:id", async (req, res) => {
   res.json(manager);
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/update/:_id", async (req, res) => {
   try {
-    const updated = await Manager.findOneAndUpdate(
-      { managerId: req.params.id },
+    const updated = await Manager.findByIdAndUpdate(
+      { managerId: req.params._id },
       req.body,
       { new: true }
     );
@@ -80,7 +85,7 @@ router.put("/:id", async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   try {
-    await Manager.findOneAndDelete({ managerId: req.params.id });
+    await Manager.findByIdAndDelete({ managerId: req.params.id });
 
     res.json({
       message: "Manager deleted successfully"

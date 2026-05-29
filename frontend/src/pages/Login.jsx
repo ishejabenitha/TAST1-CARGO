@@ -1,4 +1,4 @@
-// pages/Login.jsx
+
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -26,7 +26,7 @@ function Login() {
       return;
     }
 
-    navigate("/furniture");
+  navigate("/dashboard/home");
   };
 
   return (
